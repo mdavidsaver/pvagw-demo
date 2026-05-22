@@ -1,0 +1,12 @@
+ARG pyver=3.13
+
+FROM docker.io/library/python:${pyver}-slim
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get -y install --no-install-recommends \
+    nano less inetutils-ping iproute2 procps telnet \
+ && rm -rf /var/lib/apt/lists /var/cache/apt
+
+RUN pip install --no-cache-dir p4p
+
+ENTRYPOINT ["/usr/local/bin/pvagw"]

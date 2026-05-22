@@ -1,0 +1,81 @@
+services:
+  accel:
+    image: pvagw-demo/ioc
+    build: ./ioc
+    command: >
+      /usr/bin/procServ
+      -P 5000
+      -P unix:@/ioc
+      --foreground
+      --noautorestart
+      softIocPVX -d /config/acc.db
+    volumes:
+    - .:/config:ro
+    networks:
+      acnet:
+
+  gw1:
+    image: pvagw-demo/gw
+    build: ./gw
+    command: /config/gw1.conf
+    stop_signal: SIGINT
+    volumes:
+    - .:/config:ro
+    networks:
+      acnet:
+        aliases:
+        - gw1-acc
+      dmz:
+        aliases:
+        - gw1-dmz
+
+  gw2:
+    image: pvagw-demo/gw
+    depends_on: gw1
+    command: /config/gw2.conf
+    stop_signal: SIGINT
+    pull_policy: never
+    volumes:
+    - .:/config:ro
+    networks:
+      dmz:
+        aliases:
+        - gw2-dmz
+      blnet:
+        aliases:
+        - gw2-bl
+
+  bl:
+    image: pvagw-demo/ioc
+    depends_on: accel
+    command: pvxmonitor acc:magic
+    pull_policy: never
+    volumes:
+    - .:/config:ro
+    networks:
+      blnet:
+
+networks:
+  acnet:
+    internal: true
+    ipam:
+      driver: default
+      config:
+      - subnet: 10.42.0.0/24
+        ip_range: 10.42.0.0/24
+
+  dmz:
+    internal: true
+    ipam:
+      driver: default
+      config:
+      - subnet: 10.43.0.0/24
+        ip_range: 10.43.0.0/24
+
+  blnet:
+    internal: true
+    ipam:
+      driver: default
+      config:
+      - subnet: 10.44.0.0/24
+        ip_range: 10.44.0.0/24
