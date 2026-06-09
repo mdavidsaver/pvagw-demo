@@ -1,7 +1,8 @@
 services:
   accel:
-    image: pvagw-demo/ioc
-    build: ./ioc
+    image: spva
+    pull_policy: never
+    build: .
     command: >
       /usr/bin/procServ
       -P 5000
@@ -15,9 +16,12 @@ services:
       acnet:
 
   gw1:
-    image: pvagw-demo/gw
-    build: ./gw
-    command: /config/gw1.conf
+    image: spva
+    pull_policy: never
+    depends_on: accel
+    command: >
+      /opt/epics/p4p/bin/linux-x86_64/pvagw
+      /config/gw1.conf
     stop_signal: SIGINT
     volumes:
     - .:/config:ro
@@ -30,11 +34,13 @@ services:
         - gw1-dmz
 
   gw2:
-    image: pvagw-demo/gw
-    depends_on: gw1
-    command: /config/gw2.conf
-    stop_signal: SIGINT
+    image: spva
     pull_policy: never
+    depends_on: accel
+    command: >
+      /opt/epics/p4p/bin/linux-x86_64/pvagw
+      /config/gw2.conf
+    stop_signal: SIGINT
     volumes:
     - .:/config:ro
     networks:
@@ -46,10 +52,10 @@ services:
         - gw2-bl
 
   bl:
-    image: pvagw-demo/ioc
+    image: spva
+    pull_policy: never
     depends_on: accel
     command: pvxmonitor acc:magic
-    pull_policy: never
     volumes:
     - .:/config:ro
     networks:
