@@ -1,3 +1,0 @@
-record(ai, "acc:magic") {
-    field(VAL, "42")
-}

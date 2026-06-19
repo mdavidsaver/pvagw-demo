@@ -1,8 +1,40 @@
 services:
-  accel:
+  setup:
     image: spva
     pull_policy: never
     build: .
+    environment:
+      - XDG_DATA_HOME=/persist/cms/data
+      - XDG_CONFIG_HOME=/persist/cms/config
+    user: root
+    command: /config/bootstrap.sh
+    volumes:
+    - ./persist:/persist
+    - ./config:/config:ro
+
+  cms:
+    image: spva
+    pull_policy: never
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      - XDG_DATA_HOME=/persist/data
+      - XDG_CONFIG_HOME=/persist/config
+    user: cms
+    command: /config/cms-wrapper.sh
+    stop_signal: SIGINT
+    volumes:
+    - ./config:/config:ro
+    - ./persist/cms:/persist
+    networks:
+      blnet:
+
+  accel:
+    image: spva
+    pull_policy: never
+    depends_on: cms
+    user: acc
     command: >
       /usr/bin/procServ
       -P 5000
@@ -11,53 +43,43 @@ services:
       --noautorestart
       softIocPVX -d /config/acc.db
     volumes:
-    - .:/config:ro
+    - ./config:/config:ro
     networks:
       acnet:
 
-  gw1:
+  gw:
     image: spva
     pull_policy: never
-    depends_on: accel
+    depends_on: cms
+    environment:
+      - EPICS_PVA_TLS_KEYCHAIN=/persist/secret.p12
+    user: gw
     command: >
       /opt/epics/p4p/bin/linux-x86_64/pvagw
-      /config/gw1.conf
+      /config/gw.conf
     stop_signal: SIGINT
     volumes:
-    - .:/config:ro
+    - ./config:/config:ro
+    - ./persist/gw:/persist
     networks:
       acnet:
         aliases:
-        - gw1-acc
-      dmz:
-        aliases:
-        - gw1-dmz
-
-  gw2:
-    image: spva
-    pull_policy: never
-    depends_on: accel
-    command: >
-      /opt/epics/p4p/bin/linux-x86_64/pvagw
-      /config/gw2.conf
-    stop_signal: SIGINT
-    volumes:
-    - .:/config:ro
-    networks:
-      dmz:
-        aliases:
-        - gw2-dmz
+        - gw-acc
       blnet:
         aliases:
-        - gw2-bl
+        - gw-bl
 
   bl:
     image: spva
     pull_policy: never
-    depends_on: accel
+    depends_on: cms
+    environment:
+      - EPICS_PVA_TLS_KEYCHAIN=/persist/secret.p12
+    user: bl
     command: pvxmonitor acc:magic
     volumes:
-    - .:/config:ro
+    - ./config:/config:ro
+    - ./persist/bl:/persist
     networks:
       blnet:
 
@@ -69,14 +91,6 @@ networks:
       config:
       - subnet: 10.42.0.0/24
         ip_range: 10.42.0.0/24
-
-  dmz:
-    internal: true
-    ipam:
-      driver: default
-      config:
-      - subnet: 10.43.0.0/24
-        ip_range: 10.43.0.0/24
 
   blnet:
     internal: true
