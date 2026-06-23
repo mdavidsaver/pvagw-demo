@@ -1,8 +1,6 @@
 #!/bin/sh
 set -e -x
 
-trap "echo $0 error" QUIT TERM INT
-
 for user in gw bl
 do
     [ -f /persist/$user/ready ] && continue
@@ -21,6 +19,3 @@ do
 
     touch /persist/$user/ready
 done
-
-trap "" QUIT TERM INT
-echo "$0 complete"
