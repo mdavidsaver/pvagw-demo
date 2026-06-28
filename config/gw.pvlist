@@ -1,0 +1,3 @@
+acc:.* ALLOW
+acc:b1:.* ALLOW BL1
+acc:b2:.* ALLOW BL2

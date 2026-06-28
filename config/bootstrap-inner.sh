@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e -x
 
-for user in gw bl
+for user in gw bl1
 do
     [ -f /persist/$user/ready ] && continue
     echo "Bootstrap user $user"

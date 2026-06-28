@@ -11,6 +11,8 @@ services:
     volumes:
     - ./persist:/persist
     - ./config:/config:ro
+    networks:
+      acnet:
 
   cms:
     image: spva
@@ -28,7 +30,7 @@ services:
     - ./config:/config:ro
     - ./persist/cms:/persist
     networks:
-      blnet:
+      bl1net:
 
   accel:
     image: spva
@@ -51,8 +53,6 @@ services:
     image: spva
     pull_policy: never
     depends_on: cms
-    environment:
-      - EPICS_PVA_TLS_KEYCHAIN=/persist/secret.p12
     user: gw
     command: >
       /opt/epics/p4p/bin/linux-x86_64/pvagw
@@ -65,23 +65,29 @@ services:
       acnet:
         aliases:
         - gw-acc
-      blnet:
+      bl1net:
         aliases:
-        - gw-bl
+        - gw-bl1
 
-  bl:
+  bl1:
     image: spva
     pull_policy: never
     depends_on: cms
     environment:
       - EPICS_PVA_TLS_KEYCHAIN=/persist/secret.p12
-    user: bl
-    command: pvxmonitor acc:magic
+    user: bl1
+    command: >
+      /usr/bin/procServ
+      -P 5000
+      -P unix:@/ioc
+      --foreground
+      --noautorestart
+      softIocPVX -d /config/bl.db
     volumes:
     - ./config:/config:ro
-    - ./persist/bl:/persist
+    - ./persist/bl1:/persist
     networks:
-      blnet:
+      bl1net:
 
 networks:
   acnet:
@@ -92,7 +98,7 @@ networks:
       - subnet: 10.42.0.0/24
         ip_range: 10.42.0.0/24
 
-  blnet:
+  bl1net:
     internal: true
     ipam:
       driver: default

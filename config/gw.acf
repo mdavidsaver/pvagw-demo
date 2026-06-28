@@ -1,0 +1,25 @@
+
+UAG(BL1) {
+    "x509/bl1"
+}
+UAG(BL2) {
+    "x509/bl2"
+}
+
+ASG(DEFAULT) { # RO
+    RULE(1, READ)
+}
+
+ASG(BL1) {
+    RULE(1, READ)
+    RULE(0, WRITE) {
+        UAG(BL1)
+    }
+}
+
+ASG(BL2) {
+    RULE(1, READ)
+    RULE(0, WRITE) {
+        UAG(BL2)
+    }
+}

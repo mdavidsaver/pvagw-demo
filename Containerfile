@@ -66,4 +66,5 @@ RUN echo -n "export EPICS_HOST_ARCH=" >> /etc/bash.bashrc \
 RUN useradd -m -U -s /bin/bash -u 1000 gw \
  && useradd -m -U -s /bin/bash -u 1001 cms \
  && useradd -m -U -s /bin/bash -u 1002 acc \
- && useradd -m -U -s /bin/bash -u 1003 bl
+ && useradd -m -U -s /bin/bash -u 1003 bl1 \
+ && useradd -m -U -s /bin/bash -u 1004 bl2

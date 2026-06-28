@@ -1,4 +1,19 @@
-record(calc, "acc:magic") {
+record(calc, "acc:beam:quality") {
     field(SCAN, "1 second")
-    field(CALC, "VAL+1")
+    field(CALC, "A:=A+PI/8;SIN(A)*50+50")
+    # A - phase counter
+    field(EGU , "%")
+    field(HOPR, "100")
+}
+
+record(ao, "acc:b1:gap:req") {
+    field(EGU , "um")
+    field(DRVH, "10")
+    field(VAL , "10")
+}
+
+record(ao, "acc:b2:gap:req") {
+    field(EGU , "um")
+    field(DRVH, "10")
+    field(VAL , "10")
 }

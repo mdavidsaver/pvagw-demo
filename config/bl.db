@@ -1,0 +1,22 @@
+record(ao, "bl1:beam:quality") {
+    field(DOL , {pva:{
+        pv:"acc:beam:quality",
+        proc:"CP",
+        sevr:"MSS"
+    }})
+    field(OMSL, "closed_loop")
+    field(IVOA, "Set output to IVOV")
+    field(IVOV, "0")
+    field(OUT , "bl1:gap:req.A PP MS")
+}
+
+record(calcout, "bl1:gap:req") {
+    field(CALC, "A>B?C:D")
+    # A - "quality" %
+    field(INPB, "80")
+    field(INPC, "4") # gap when "good"
+    field(INPD, "10")# otherwise
+    field(OUT , {pva:{
+        pv:"acc:b1:gap:req"
+    }})
+}
