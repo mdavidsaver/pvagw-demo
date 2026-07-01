@@ -4,9 +4,8 @@ FROM docker.io/library/debian:${debver}
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get -y install --no-install-recommends \
-    wget ca-certificates nano less iproute2 procps sqlite3 \
+    wget ca-certificates nano less iproute2 net-tools procps sqlite3 \
     inetutils-ping inetutils-telnet bind9-dnsutils \
-    easy-rsa \
     libreadline-dev libevent-dev libssl-dev libsqlite3-dev procserv \
     python3-dev python3-numpy python3-numpy-dev python3-ply cython3 python3-nose2 \
     git build-essential \
@@ -33,7 +32,7 @@ RUN git clone --depth 1 --branch ${pvxs} https://github.com/slac-epics/pvxs-tls 
  && make -C pvxs clean
 
 # python3-dev python3-numpy-dev cython3
-ARG p4p=tls
+ARG p4p=p4p-4.2.2-spva-20260203
 RUN git clone --depth 1 --branch ${p4p} https://github.com/slac-epics/p4p-tls p4p \
  && echo 'EPICS_BASE=$(TOP)/../epics-base' > p4p/configure/RELEASE.local \
  && echo 'PVXS=$(TOP)/../pvxs' >> p4p/configure/RELEASE.local \
@@ -41,9 +40,7 @@ RUN git clone --depth 1 --branch ${p4p} https://github.com/slac-epics/p4p-tls p4
  && make -C p4p clean
 
 # libsqlite3-dev
-# pvData pvAccess (for benchmark only)
-#ARG cms=pvxs-cms-1.5.0-spva.20260518
-ARG cms=md-dev
+ARG cms=pvxs-cms-md-dev-spva.20260630
 
 RUN git clone --depth 1 --shallow-submodules \
     --branch ${cms} \
