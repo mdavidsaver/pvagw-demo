@@ -1,8 +1,8 @@
 # P4P SPVA Gateway Demo
 
-Demonstrates a PVA IOC and client on different sub-nets.
+Demonstrates two PVA IOCs on different sub-nets.
 No routing between sub-nets.
-Connected through a p4p.gw gateway instance.
+Connected through a p4p.gw gateway instance configured to allow BL to access ACC PVs.
 
 Traffic between the GW and Client are secured.
 A `pvacms` instance also runs on the BL subnet.
@@ -36,12 +36,14 @@ podman compose up -d
 Verification
 
 ```sh
-podman compose logs -f bl
-...
-acc:magic
-    value double = 19
+podman compose exec bl1 pvxmonitor acc:beam:quality bl1:beam:quality bl1:gap:req acc:b1:gap:req
 ...
 ```
+
+1. `acc:beam:quality` is a accelerator published "quality"
+2. ... `bl1:beam:quality` as monitored on BL side
+3. `bl1:gap:req` requested gap
+4. ... `acc:b1:gap:req` as PUT to the ACCEL side.
 
 and
 
@@ -86,3 +88,50 @@ To delete all podman related files in `$HOME` (__caution__):
 ```sh
 podman system reset
 ```
+
+## Testing
+
+Things to try:
+
+Access IOC consoles
+
+```
+podman compose exec acc telnet localhost 5000
+
+podman compose exec bl1 telnet localhost 5000
+```
+
+## State
+
+The `setup` "service" creates the following files, all under `persist/`.
+
+```sh
+$ podman unshare find persist -type f
+```
+
+```
+# keyring for 'gw' account
+persist/gw/secret.p12
+# flag to indicate successful creation
+persist/gw/ready
+
+# keyring for 'bl1' account
+persist/bl1/secret.p12
+persist/bl1/ready
+
+# keyring for "admin" account, authorized to approve/reject new credentials
+persist/cms/config/pva/1.5/admin.p12
+
+# Root Cert. Authority keyring
+persist/cms/config/pva/1.5/cert_auth.p12
+
+# CMS service keyring
+persist/cms/config/pva/1.5/pvacms.p12
+
+# CMS access control list.  "admin" appears here
+persist/cms/config/pva/1.5/pvacms.acf
+
+# CMS service state.  sqlite3
+persist/cms/data/pva/1.5/certs.db
+```
+

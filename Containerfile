@@ -14,7 +14,7 @@ RUN apt-get update \
 RUN mkdir /opt/epics
 WORKDIR /opt/epics
 
-ARG base=epics-base-7.0.10-spva-20260316
+ARG base=epics-base-7.0.10-spva.20260803
 
 # libreadline-dev
 RUN git clone --depth 1 --shallow-submodules \
@@ -23,7 +23,7 @@ RUN git clone --depth 1 --shallow-submodules \
  && make -C epics-base -j`nproc` \
  && make -C epics-base clean
 
-ARG pvxs=pvxs-1.5.1-spva.20260423
+ARG pvxs=pvxs-1.5.1-spva.20260803
 
 # libevent-dev libssl-dev
 RUN git clone --depth 1 --branch ${pvxs} https://github.com/slac-epics/pvxs-tls pvxs \
@@ -40,7 +40,7 @@ RUN git clone --depth 1 --branch ${p4p} https://github.com/slac-epics/p4p-tls p4
  && make -C p4p clean
 
 # libsqlite3-dev
-ARG cms=pvxs-cms-md-dev-spva.20260630
+ARG cms=pvxs-cms-md-dev-spva.20260812
 
 RUN git clone --depth 1 --shallow-submodules \
     --branch ${cms} \
